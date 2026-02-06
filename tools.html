@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farming Tools | Kisan Sahayak</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo"><i class='bx bxs-leaf'></i> Kisan Sahayak</a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="schemes.html" class="nav-link">Schemes</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 100px 0 60px;">
+        <div class="section-header">
+            <h1 class="h2">Smart Farming Tools</h1>
+            <p class="text-secondary">Calculators and trackers to manage your farm finances.</p>
+        </div>
+
+        <div class="grid grid-2">
+            <!-- Subsidy Calculator -->
+            <div class="card">
+                <div class="flex items-center gap-md" style="margin-bottom: 24px;">
+                    <div class="feature-icon" style="margin:0; width: 50px; height: 50px; font-size: 24px;"><i
+                            class='bx bxs-calculator'></i></div>
+                    <h3 class="h3">Subsidy Calculator</h3>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label class="text-sm">Equipment / Input Type</label>
+                    <select class="form-input" id="sub-type">
+                        <option value="tractor">Tractor (45 HP)</option>
+                        <option value="drip">Drip Irrigation System</option>
+                        <option value="solar">Solar Pump (5HP)</option>
+                        <option value="seed">Certified Seeds</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label class="text-sm">Estimated Cost (₹)</label>
+                    <input type="number" class="form-input" id="sub-cost" placeholder="e.g. 500000">
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label class="text-sm">State Category</label>
+                    <select class="form-input">
+                        <option>General</option>
+                        <option>SC/ST / Women Farmer (Higher Subsidy)</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="calcSubsidy()" style="width: 100%;">Calculate Subsidy</button>
+
+                <div id="sub-result"
+                    style="margin-top: 24px; padding: 16px; background: #e8f5e9; border-radius: 8px; display: none;">
+                    <p class="text-sm text-secondary">Estimated Subsidy:</p>
+                    <div class="h2" style="color: var(--primary);" id="sub-val">₹0</div>
+                    <p class="text-sm" id="sub-share">You Pay: ₹0</p>
+                </div>
+            </div>
+
+            <!-- Loan EMI Calculator -->
+            <div class="card">
+                <div class="flex items-center gap-md" style="margin-bottom: 24px;">
+                    <div class="feature-icon" style="margin:0; width: 50px; height: 50px; font-size: 24px;"><i
+                            class='bx bxs-bank'></i></div>
+                    <h3 class="h3">KCC Loan EMI Calculator</h3>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label class="text-sm">Loan Amount (₹)</label>
+                    <input type="number" class="form-input" id="loan-amount" placeholder="e.g. 100000">
+                </div>
+
+                <div class="grid grid-2 gap-md" style="margin-bottom: 24px;">
+                    <div>
+                        <label class="text-sm">Interest Rate (%)</label>
+                        <input type="number" class="form-input" id="loan-rate" value="7" placeholder="7">
+                        <p class="text-sm text-secondary" style="font-size: 11px; margin-top: 4px;">KCC Rate is usually
+                            7%</p>
+                    </div>
+                    <div>
+                        <label class="text-sm">Tenure (Months)</label>
+                        <input type="number" class="form-input" id="loan-tenure" value="12">
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary" onclick="calcEMI()" style="width: 100%;">Calculate EMI</button>
+
+                <div id="loan-result"
+                    style="margin-top: 24px; padding: 16px; background: #FFF3E0; border-radius: 8px; display: none;">
+                    <p class="text-sm text-secondary">Monthly EMI:</p>
+                    <div class="h2" style="color: var(--secondary);" id="emi-val">₹0</div>
+                    <p class="text-sm" id="total-pay">Total Interest: ₹0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 30px;">
+            <h3 class="h3" style="margin-bottom: 16px;">Other Tools</h3>
+            <div class="grid grid-3">
+                <a href="#" class="btn btn-outline"><i class='bx bxs-droplet'></i> Fertilizer Calculator</a>
+                <a href="#" class="btn btn-outline"><i class='bx bxs-tree'></i> Seed Rate Calculator</a>
+                <a href="#" class="btn btn-outline"><i class='bx bxs-truck'></i> Transport Cost Estimator</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script>
+        function calcSubsidy() {
+            const cost = parseFloat(document.getElementById('sub-cost').value);
+            const type = document.getElementById('sub-type').value;
+
+            if (!cost) return;
+
+            // Mock ratios
+            let ratio = 0.4; // Default 40%
+            if (type === 'solar') ratio = 0.6;
+            if (type === 'drip') ratio = 0.5;
+
+            const subsidy = cost * ratio;
+            const pay = cost - subsidy;
+
+            document.getElementById('sub-val').textContent = Utils.formatCurrency(subsidy);
+            document.getElementById('sub-share').textContent = `You Pay: ${Utils.formatCurrency(pay)} (${(1 - ratio) * 100}%)`;
+            document.getElementById('sub-result').style.display = 'block';
+        }
+
+        function calcEMI() {
+            const P = parseFloat(document.getElementById('loan-amount').value);
+            const R = parseFloat(document.getElementById('loan-rate').value) / 12 / 100;
+            const N = parseFloat(document.getElementById('loan-tenure').value);
+
+            if (!P || !N) return;
+
+            // EMI = [P x R x (1+R)^N]/[(1+R)^N-1]
+            const emi = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+            const totalPay = emi * N;
+            const totalInt = totalPay - P;
+
+            document.getElementById('emi-val').textContent = Utils.formatCurrency(emi);
+            document.getElementById('total-pay').textContent = `Total Interest: ${Utils.formatCurrency(totalInt)}`;
+            document.getElementById('loan-result').style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>
